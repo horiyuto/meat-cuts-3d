@@ -409,7 +409,7 @@ window.addEventListener('pointerup', (e) => {
   if (!down || e.target !== renderer.domElement) { down = null; return; }
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   const slop = down.type === 'touch' ? 12 : 6;
-  const quick = performance.now() - down.t < 650;
+  const quick = performance.now() - down.t < 1200;
   down = null;
   if (moved > slop || !quick) return;
   const id = pick(e.clientX, e.clientY);
