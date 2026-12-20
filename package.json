@@ -1,0 +1,17 @@
+{
+  "name": "meat-cuts-3d",
+  "version": "0.1.0",
+  "private": true,
+  "description": "お肉の3D部位図鑑（牛編）: 回して・タップして部位の位置・特徴・向く料理がわかる自己完結HTML",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "verify": "node tools/verify.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.187.0"
+  }
+}
