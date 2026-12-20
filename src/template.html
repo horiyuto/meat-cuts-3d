@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E">
-<title>お肉の3D部位図鑑 牛編</title>
-<meta name="description" content="牛を回して、部位をタップ。位置・特徴・向く料理がわかる3Dのお肉図鑑（試作）。">
+<title>お肉の3D部位図鑑</title>
+<meta name="description" content="牛・豚・鶏を回して、部位やホルモンをタップ。位置・特徴・向く料理がわかる3Dのお肉図鑑。">
 <style>
 :root{
   --paper:#f6f1e7; --ink:#2b2420; --sub:#6d6258; --line:#e2d8c8; --card:#fffdf8; --accent:#9b2c2c;
@@ -16,16 +16,21 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;min-height:100%}
-header.top{display:flex;align-items:baseline;gap:14px;padding:14px 22px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#fbf7ef,#f6f1e7)}
+header.top{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--card)}
 header.top h1{margin:0;font-size:22px;letter-spacing:.06em;font-weight:800}
 header.top h1 span{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;vertical-align:3px;letter-spacing:.1em}
 header.top p{margin:0;color:var(--sub);font-size:13px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
-#stage{position:relative;min-height:420px;overflow:hidden;
+#species-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:#ece3d3;margin-left:auto;align-self:center}
+.sp-tab{font:inherit;font-size:15px;font-weight:800;border:0;background:transparent;color:var(--ink);padding:6px 14px;border-radius:9px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:5px}
+.sp-tab .em{font-size:18px}
+.sp-tab[aria-pressed="true"]{background:#fffdf8;box-shadow:0 1px 4px rgba(60,40,20,.18);color:var(--accent)}
+button:focus-visible,#detail:focus-visible{outline:3px solid #2563a5;outline-offset:1px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,32vw,480px);min-height:0}
+#stage{position:relative;min-height:340px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 42%,#fffdf9 0%,#f3ece0 62%,#e9dfcf 100%);touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
 #stage canvas:active{cursor:grabbing}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;background:#f6f1e7e6;z-index:1}
 #labels,#leader-svg{position:absolute;inset:0;pointer-events:none}
 #leader-svg{width:100%;height:100%}
 #leader{fill:none;stroke-width:2}
@@ -42,20 +47,39 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
 .toolbar button,.ghost-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;box-shadow:0 1px 3px rgba(60,40,20,.08);min-height:36px}
 .toolbar button:hover{background:#fff}
 .toolbar button[aria-pressed="true"]{background:#3b2f28;color:#fff;border-color:#3b2f28}
-.toolbar button.forced{outline:2px dashed #c1121f;outline-offset:1px}
+.toolbar button:focus-visible{outline-offset:2px}
 .tb-zoom button{width:40px;height:40px;padding:0;font-size:20px;font-weight:700}
 #section-ctl{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(60,40,20,.12)}
 #section-ctl input{width:180px}
 .hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:12px;pointer-events:none}
 .hint .note{color:#8a5a3a}
-aside#panel{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px 18px 24px}
-.sec-title{font-size:12px;letter-spacing:.12em;color:var(--sub);margin:4px 0 8px;font-weight:700}
-#cut-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;min-height:38px}
-.chip .dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.chip .inner{font-size:10px;background:#c1121f;color:#fff;border-radius:4px;padding:1px 4px}
-.chip[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}
-.chip[aria-pressed="true"] .dot{background:#fff}
+aside#panel{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:14px 16px 24px;container-type:inline-size}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.04em;margin:0 0 6px;font-weight:800;min-height:28px}
+.sec-title span{font-size:11px;letter-spacing:normal;color:var(--sub);font-weight:500}
+.offal-title{color:#862f29;margin-top:10px}
+#to-detail{margin-left:auto;border:none;background:#f8ebe6;color:#852721;cursor:pointer;border-radius:6px;font:inherit;font-size:12px;padding:6px 10px}
+#cut-list{margin:0 0 14px}
+.grp{display:grid;grid-template-columns:56px minmax(0,1fr);gap:5px;align-items:center;margin-top:5px}
+.grp-name{margin:0;font-size:11px;font-weight:700;color:var(--sub)}
+.grp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.chip{font:inherit;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;padding:4px 0 5px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);font-size:14px;font-weight:700;line-height:1.35;min-height:44px;height:100%}
+.chip .dot{position:absolute;bottom:0;left:18%;right:18%;height:3px;background:var(--c);border-radius:3px 3px 0 0}
+.chip small{font-size:11px;color:#795147;font-weight:500}
+.offal .chip{background:#fbf2ea}
+.chip:hover{border-color:#9b7460}
+.chip[aria-pressed="true"]{background:#642923;color:#fff;border-color:#642923}
+.chip[aria-pressed="true"] small{color:#f6e5cc}
+@container(max-width:380px){
+  .chip{font-size:13px}
+  .grp{grid-template-columns:52px minmax(0,1fr);gap:4px}
+  .grp ul{gap:4px}
+}
+@container(max-width:330px){
+  .chip{font-size:12px}
+  .grp{grid-template-columns:44px minmax(0,1fr);gap:3px}
+  .grp ul{gap:3px}
+  .grp-name{font-size:10.5px}
+}
 #detail{border-top:1px solid var(--line);padding-top:14px;min-height:240px}
 #detail .empty{color:var(--sub);font-size:14px;line-height:1.75}
 #detail .empty .lead{color:var(--ink);font-size:16px}
@@ -65,6 +89,8 @@ aside#panel{border-left:1px solid var(--line);background:var(--card);overflow:au
 .d-head h2{margin:0;font-size:28px;letter-spacing:.04em}
 .d-head .kana{margin:0;color:var(--sub);font-size:12px}
 .badge{margin-left:auto;background:#c1121f;color:#fff;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700}
+.badge.offal{background:#7a4a2a}
+.badge.skin{background:#80621b}
 dl{margin:8px 0 0}
 dt{font-size:12px;font-weight:800;color:var(--accent);margin-top:12px;letter-spacing:.08em}
 dd{margin:4px 0 0;font-size:15px;line-height:1.75}
@@ -81,38 +107,85 @@ dd{margin:4px 0 0;font-size:15px;line-height:1.75}
 .about ul{margin:0;padding-left:18px}
 .about a{color:#7a3b1d}
 .caution{background:#f7f0e2;border-radius:10px;padding:8px 12px;color:#5c4a38}
-@media (max-width:820px){
-  header.top{padding:10px 14px 8px;flex-wrap:wrap;gap:4px 10px}
-  header.top h1{font-size:18px}
-  header.top p{font-size:12px}
-  main{display:block}
-  #stage{height:58vh;height:58svh;min-height:340px}
-  aside#panel{border-left:0;border-top:1px solid var(--line);padding:12px 14px 28px}
-  #cut-list{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
-  #cut-list li{flex:0 0 auto}
+@media(max-width:1030px){
+  header.top p,.hint .ops{display:none}
+  .tb-modes{right:auto;top:auto;bottom:38px;left:10px}
+  .tb-zoom{bottom:80px}
+  #section-ctl{bottom:80px}
+}
+@media (max-width:820px) and (orientation:portrait),(max-width:720px){
+  body{height:auto}
+  header.top{padding:7px 10px;gap:6px}
+  header.top h1{font-size:clamp(15px,4.5vw,19px);letter-spacing:.02em}
+  header.top h1 span{display:none}
+  main{display:block;flex:none}
+  #species-tabs{gap:2px}
+  .sp-tab{font-size:14px;padding:4px 8px;min-height:34px;gap:2px}
+  .sp-tab .em{font-size:16px}
+  #stage{height:44vh;height:clamp(220px,44svh,510px);min-height:0}
+  aside#panel{border-left:0;border-top:1px solid var(--line);padding:8px 10px 28px;overflow:visible}
+  .sec-title{font-size:14px;min-height:26px;margin-bottom:4px}
+  .grp{margin-top:4px}
+  .chip{min-height:42px;padding:3px 0 5px}
   .toolbar button{padding:6px 9px;font-size:12px;min-height:34px}
   .tb-views{left:8px;top:8px;right:8px}
-  .tb-modes{right:8px;top:auto;bottom:40px;left:8px;justify-content:flex-start}
-  .tb-zoom{right:8px;bottom:84px}
-  .hint{left:8px;right:8px;bottom:8px;font-size:11px}
-  .hint .ops{display:none}
-  #section-ctl{bottom:84px;left:8px;transform:none;padding:6px 10px}
-  #section-ctl input{width:120px}
+  .tb-modes{bottom:8px;left:8px;gap:4px}
+  .tb-zoom{right:8px;bottom:54px}
+  .hint{display:none}
+  #section-ctl{bottom:50px;left:8px;transform:none;padding:3px 8px;gap:5px}
+  #section-ctl input{width:100px;accent-color:var(--accent)}
   .cut-label{font-size:15px;padding:4px 10px}
+  .cap-label{font-size:10px;padding:1px 3px}
   .d-head h2{font-size:24px}
+  #detail{scroll-margin-top:12px}
+}
+@media(max-width:360px){
+  .sp-tab{padding:4px 6px}
+  .sp-tab .em{display:none}
+  .sp-tab{min-width:40px;justify-content:center}
+  aside#panel{padding-inline:6px}
+}
+@media(max-width:820px) and (max-height:740px){
+  .chip{min-height:34px;padding:1px 0 3px;font-size:12px}
+  .chip small{font-size:10px}
+  .offal-title{margin-top:5px}
+  .grp{margin-top:3px}
+  .sec-title{min-height:23px;margin-bottom:2px}
+  .tb-zoom button{width:34px;height:34px}
+  #stage{height:clamp(214px,min(44svh,100svh - 352px),326px)}
+  #to-detail{padding:3px 6px}
+  .tb-views{top:4px}
+  .tb-modes{bottom:4px}
+  #section-ctl{bottom:40px;font-size:11px;padding:0 6px}
+  .cap-label{font-size:10px;padding:0 2px}
+}
+@media(min-width:721px) and (max-height:600px) and (orientation:landscape){
+  main{grid-template-columns:minmax(0,1fr) 355px}
+  header.top{padding:4px 12px}
+  aside#panel{padding:6px 10px}
+  .hint,.chip small{display:none}
+  .grp{margin-top:3px}
+  .chip{min-height:32px;font-size:12px}
+  .tb-modes{bottom:6px}
+  .tb-zoom,#section-ctl{bottom:52px}
+  #section-ctl input{width:100px}
+}
+@media (min-width:721px) and (max-width:820px) and (orientation:landscape){
+  #stage{height:auto;min-height:300px}
 }
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>お肉の3D部位図鑑<span>牛編</span></h1>
-  <p>牛を回して、部位をタップ。位置・特徴・向く料理がわかります。</p>
+  <h1>お肉の3D部位図鑑<span id="species-label">牛編</span></h1>
+  <p>回して、部位をタップ。位置・特徴・向く料理がわかります。</p>
+  <nav id="species-tabs" aria-label="動物をえらぶ"></nav>
 </header>
 <main>
-  <section id="stage" aria-label="牛の3D模型">
-    <div id="loading">3Dモデルを準備しています…</div>
+  <section id="stage" aria-label="動物の3D模型">
+    <div id="loading" role="status">3Dモデルを準備しています…</div>
     <svg id="leader-svg" aria-hidden="true"><path id="leader"/><circle id="leader-dot" r="5"/></svg>
-    <div id="labels"></div>
+    <div id="labels" aria-hidden="true"></div>
     <div id="tip" hidden></div>
     <div class="toolbar tb-views" role="group" aria-label="視点">
       <button type="button" data-view="side">横</button>
@@ -137,16 +210,18 @@ dd{margin:4px 0 0;font-size:15px;line-height:1.75}
     <div class="hint"><span class="ops">ドラッグで回転・ホイール／ピンチで拡大・右ドラッグで移動・クリックで部位を選択</span><span class="note">※区分は目安。実物の解剖図ではありません</span></div>
   </section>
   <aside id="panel">
-    <p class="sec-title">部位をえらぶ</p>
-    <ul id="cut-list"></ul>
-    <div id="detail" aria-live="polite"></div>
+    <h2 class="sec-title">部位をえらぶ <span id="meat-count"></span><button type="button" id="to-detail" hidden></button></h2>
+    <div id="cut-list"></div>
+    <div id="detail" aria-live="polite" tabindex="-1"></div>
     <div class="about">
-      <p class="caution">色の区分は、小売で使われる部位名のおおまかな位置を立体に重ねた<strong>目安</strong>です。実際の切り分けは筋肉や骨に沿って行われ、境界は業者や国によって異なります。背骨・あばら骨・ヒレの立体も位置関係を示す簡略表現で、特定の牛の解剖スキャンではありません。</p>
-      <h3>出典（部位の特徴・料理）</h3>
+      <p class="caution">色の区分は、小売で使われる部位名のおおまかな位置を立体に重ねた<strong>目安</strong>です。実際の切り分けは筋肉や骨に沿って行われ、境界は業者や国によって異なります。骨・ヒレ・ささみ・内臓の立体も、獣医解剖学などで一般に説明される位置関係と形の特徴をもとにした簡略表現で、特定の個体の解剖スキャンではありません。</p>
+      <p>胃の模様は内壁の特徴を外から見えるように示しています。断面では内臓を省略しています。肉や内臓は中心まで十分に加熱してください。</p>
+      <h3>出典（部位・料理・解剖）</h3>
       <ul id="sources"></ul>
       <p>上記を参考に、短い言葉にまとめ直しています。「やわらかさ」「脂の多さ」はこの図鑑独自の大まかな目安です。</p>
       <h3>3Dモデル</h3>
-      <p>Charolais Bull（Mint, <a href="https://mint.gg/free-3d-models/charolais-bull" target="_blank" rel="noopener">mint.gg</a>）CC0 1.0。部位の色分け・内部の簡略表現はこの図鑑で追加。シャロレー種の雄牛で、国産の黒毛和種などとは見た目が異なります。</p>
+      <p id="model-credit"></p>
+      <p>部位の色分け・骨・内臓などの内部の立体は、この図鑑で追加したものです。</p>
       <h3>ライブラリ</h3>
       <p>three.js（MIT License）をこのファイルに同梱しています。</p>
     </div>
@@ -154,7 +229,7 @@ dd{margin:4px 0 0;font-size:15px;line-height:1.75}
 </main>
 <script>
 /*__THREE_LICENSE__*/
-window.COW_GLB = "__COW_GLB_BASE64__";
+window.MODELS = { beef: "__GLB_BEEF__", pork: "__GLB_PORK__", chicken: "__GLB_CHICKEN__" };
 </script>
 <script>/*__APP_JS__*/</script>
 </body>

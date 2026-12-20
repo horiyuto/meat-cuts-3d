@@ -16,14 +16,17 @@ const result = await build({
   target: ['es2020'],
 });
 const js = result.outputFiles[0].text;
-const glb = readFileSync(join(root, 'assets', 'charolais-bull.glb')).toString('base64');
+const glb = (name) => readFileSync(join(root, 'assets', name + '.glb')).toString('base64');
 const threeLicense = readFileSync(join(root, 'node_modules', 'three', 'LICENSE'), 'utf8');
 const template = readFileSync(join(root, 'src', 'template.html'), 'utf8');
 
 const html = template
   .replace('/*__THREE_LICENSE__*/', () => '/*! three.js (bundled below)\n' + threeLicense.replace(/\*\//g, '* /') + '*/')
-  .replace('__COW_GLB_BASE64__', () => glb)
-  .replace('/*__APP_JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
+  .replace('__GLB_BEEF__', () => glb('charolais-bull'))
+  .replace('__GLB_PORK__', () => glb('white-pig'))
+  .replace('__GLB_CHICKEN__', () => glb('white-hen'))
+  .replace('/*__APP_JS__*/', () => js.replace(/<\/script/gi, '<\\/script'))
+  .replace(/\r?\n/g, '\r\n');
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);

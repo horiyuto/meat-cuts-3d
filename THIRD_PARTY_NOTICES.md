@@ -1,12 +1,16 @@
 # Third-party notices / 第三者の素材・ライブラリ
 
-## 3Dモデル: Charolais Bull
+## 3Dモデル（テクスチャを含む）
 
-- 提供元: Mint — https://mint.gg/free-3d-models/charolais-bull
-- ライセンス: CC0 1.0 Universal（パブリックドメイン提供。改変・再配布・商用利用可、表示義務なし）
-  https://creativecommons.org/publicdomain/zero/1.0/
-- 同梱ファイル: `assets/charolais-bull.glb`（未改変）。`index.html` にも埋め込み。
-- この図鑑での変更: 表示時に部位の色分け・境界線・透過表示を加え、背骨・あばら骨・ヒレ・サーロイン・断面の簡略な造形を追加（元ファイルは変更していません）。
+3点とも提供元は Mint、各配布ページの「File facts」に記載のライセンスは [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)（改変・再配布・商用利用可、表示義務なし）です。配布元の GLB とバイト単位で一致するファイルを `assets` と `index.html` に同梱しています。
+
+| モデル・配布ページ | 配布ファイル | 同梱ファイル |
+| --- | --- | --- |
+| [Charolais Bull](https://mint.gg/free-3d-models/charolais-bull) | [GLB](https://mint.gg/free-3d-models/download/charolais-bull.glb) | `assets/charolais-bull.glb` |
+| [White Pig](https://mint.gg/free-3d-models/white-pig) | [GLB](https://mint.gg/free-3d-models/download/white-pig.glb) | `assets/white-pig.glb` |
+| [White Hen](https://mint.gg/free-3d-models/white-hen) | [GLB](https://mint.gg/free-3d-models/download/white-hen.glb) | `assets/white-hen.glb` |
+
+表示時に牛の腹部の角をなだらかに補正し、全3種に色分け・境界線・透過表示を加えています。骨・筋肉・内臓・断面は本図鑑用に生成した模式図で、Mint のモデルに含まれるものではありません。
 
 ## three.js
 
@@ -39,4 +43,4 @@ THE SOFTWARE.
 
 ## 部位の解説文
 
-公益財団法人日本食肉流通センター「牛肉の部位」、公益財団法人日本食肉消費総合センター「部位別料理 -牛-」を参考に、独自の短い文章として書き起こしたものです（原文の転載ではありません）。
+[README の参考資料](README.md#参考資料)を基に本図鑑用に書き起こしています。参考資料の写真・図版は同梱していません。

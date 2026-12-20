@@ -2,7 +2,7 @@
   "name": "meat-cuts-3d",
   "version": "0.1.0",
   "private": true,
-  "description": "お肉の3D部位図鑑（牛編）: 回して・タップして部位の位置・特徴・向く料理がわかる自己完結HTML",
+  "description": "お肉の3D部位図鑑（牛・豚・鶏）: 回して・タップして部位の位置・特徴・向く料理がわかる自己完結HTML",
   "license": "UNLICENSED",
   "type": "commonjs",
   "scripts": {
